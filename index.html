@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ab슬라이드 키워드 분석 보고서</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f0f4f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;padding:24px 16px;}
+.wrap{max-width:900px;margin:0 auto;}
+.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.07);margin-bottom:20px;}
+h1{font-size:2rem;font-weight:800;}
+h2{font-size:1.2rem;font-weight:700;color:#0f172a;margin-bottom:16px;}
+h3{font-size:.9rem;font-weight:600;color:#64748b;margin-bottom:4px;}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.metric-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.07);text-align:center;}
+.metric-val{font-size:1.5rem;font-weight:800;color:#0f172a;margin:8px 0 4px;}
+.metric-label{font-size:.8rem;color:#64748b;}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;}
+.badge-green{background:#d1fae5;color:#065f46;}
+.badge-yellow{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#e0f2fe;color:#0369a1;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.insight{background:#f0f9ff;border-left:3px solid #0284c7;padding:12px 16px;border-radius:0 8px 8px 0;margin-top:16px;font-size:.9rem;}
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+thead th{background:#0f172a;color:#fff;padding:10px 12px;text-align:left;white-space:nowrap;}
+tbody td{padding:9px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap;vertical-align:middle;}
+tbody tr:hover{background:#f8fafc;}
+td.td-title{white-space:normal;min-width:280px;}
+.product-link{color:#0f172a;text-decoration:none;}
+.product-link:hover{color:#0284c7;text-decoration:underline;}
+.sortable{cursor:pointer;user-select:none;}
+.sortable::after{content:'⇅';margin-left:4px;opacity:.5;}
+.sortable.asc::after{content:'▲';opacity:1;}
+.sortable.desc::after{content:'▼';opacity:1;}
+.rel-table thead th{background:#334155;}
+.rel-highlight td{background:#eff6ff;font-weight:600;}
+.score-table td,.score-table th{text-align:center;}
+.section-full{max-width:none!important;}
+.chart-wrap{position:relative;height:280px;}
+.chart-wrap-sm{position:relative;height:220px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr);}.grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. 헤더 -->
+<div class="card" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;margin-bottom:20px;">
+  <h1 style="color:#fff;">ab슬라이드</h1>
+  <p style="color:#94a3b8;margin-top:8px;font-size:.9rem;">키워드 종합 분석 보고서</p>
+  <p style="color:#64748b;font-size:.8rem;margin-top:4px;">분석일: 2026-03-18 &nbsp;|&nbsp; 데이터 기준일: 2026-03-17</p>
+</div>
+
+<!-- 2. 핵심 지표 -->
+<div class="metrics">
+  <div class="metric-card">
+    <h3>상품수</h3>
+    <div class="metric-val">51,396<span style="font-size:1rem;color:#64748b;">개</span></div>
+  </div>
+  <div class="metric-card">
+    <h3>월 검색수</h3>
+    <div class="metric-val">17,040<span style="font-size:1rem;color:#64748b;">회</span></div>
+    <div class="metric-label">PC 2,940 / 모바일 14,100</div>
+  </div>
+  <div class="metric-card">
+    <h3>경쟁강도</h3>
+    <div class="metric-val">3.02</div>
+    <span class="badge badge-green">좋음 (B)</span>
+  </div>
+  <div class="metric-card">
+    <h3>Top10 매출 (6개월)</h3>
+    <div class="metric-val" style="font-size:1.3rem;">3.5억원</div>
+    <div class="metric-label">네이버페이 결제 기준</div>
+  </div>
+</div>
+
+<!-- 3. 트렌드 분석 -->
+<div class="card">
+  <h2>트렌드 분석 (3년)</h2>
+  <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+  <div class="insight">
+    <strong>📈 트렌드: 하락 (-59.9%)</strong><br>
+    최근 3개월 평균 17550회 vs 전년 동기 43773회. 전년 대비 59.9% 감소 추세.
+  </div>
+</div>
+
+<!-- 3-1. 연관 키워드 -->
+<div class="card">
+  <h2>연관 키워드 비교</h2>
+  <table class="rel-table">
+    <thead><tr><th>키워드</th><th>월 검색수</th><th>상품수</th><th>경쟁강도</th><th>Top10 매출 (6개월)</th></tr></thead>
+    <tbody><tr class="rel-highlight"><td>ab슬라이드 <span class="badge badge-blue">분석 대상</span></td><td>17,040</td><td>51,396</td><td><span class="badge badge-green">좋음 (B)</span></td><td>3.5억원</td></tr><tr><td>플랭크 ab슬라이드</td><td>560</td><td>3,532</td><td><span class="badge badge-green">좋음 (B)</span></td><td>-</td></tr>
+<tr><td>퍼펙트ab슬라이드</td><td>160</td><td>420</td><td><span class="badge badge-green">좋음 (B)</span></td><td>-</td></tr>
+<tr><td>퍼펙트슬라이드</td><td>880</td><td>1,769</td><td><span class="badge badge-green">좋음 (B)</span></td><td>-</td></tr>
+<tr><td>철봉실내</td><td>5,940</td><td>151,502</td><td><span class="badge badge-red">나쁨 (D)</span></td><td>-</td></tr>
+<tr><td>복근슬라이드</td><td>190</td><td>62,452</td><td><span class="badge badge-red">아주나쁨 (F)</span></td><td>3.8억원</td></tr></tbody>
+  </table>
+</div>
+
+<!-- 3-2. 시즌성 -->
+<div class="card">
+  <h2>시즌성 분석</h2>
+  <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
+  <div class="insight">
+    <strong>성수기:</strong> 5월(130), 6월(123), 7월(149)<br>
+    <strong>비수기:</strong> 11월(66), 12월(66)
+  </div>
+</div>
+
+<!-- 4. 시장 현황 -->
+<div class="card">
+  <h2>시장 현황 (6개월 네이버페이 기준)</h2>
+  <table>
+    <thead><tr><th>구분</th><th>6개월 매출</th><th>6개월 판매량</th><th>평균 가격</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Top 10</strong></td><td>3.5억원</td><td>12,425개</td><td>22,750원</td></tr>
+      <tr><td><strong>Top 40</strong></td><td>5.7억원</td><td>21,685개</td><td>22,714원</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 5. 타겟 고객 분석 -->
+<div class="card">
+  <h2>타겟 고객 분석</h2>
+  <div class="grid2" style="margin-bottom:20px;">
+    <div>
+      <h3 style="margin-bottom:8px;">기기별 클릭 비율</h3>
+      <div class="chart-wrap-sm"><canvas id="deviceChart"></canvas></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px;">성별 클릭 비율</h3>
+      <div class="chart-wrap-sm"><canvas id="genderChart"></canvas></div>
+    </div>
+  </div>
+  <div style="margin-bottom:20px;">
+    <h3 style="margin-bottom:8px;">연령별 클릭 비율</h3>
+    <div style="position:relative;height:200px;"><canvas id="ageChart"></canvas></div>
+  </div>
+  <div>
+    <h3 style="margin-bottom:8px;">요일별 클릭 비율</h3>
+    <div class="chart-wrap-sm"><canvas id="dayChart"></canvas></div>
+  </div>
+  <div class="insight" style="margin-top:16px;">
+    <strong>핵심 타겟:</strong> 모바일(82%) 중심, 남성(68%) 비율 높음, <strong>40대(34.5%)가 최대 고객층</strong>.
+  </div>
+</div>
+
+<!-- 6. 종합 평가 -->
+<div class="card">
+  <h2>종합 평가</h2>
+  <table class="score-table" style="margin-bottom:20px;">
+    <thead><tr><th>항목</th><th>점수</th><th>등급</th><th>기준값</th></tr></thead>
+    <tbody>
+      <tr><td>시장규모</td><td><strong>2점</strong></td><td><span class="badge badge-green">대형</span></td><td>월 검색수 17,040회</td></tr>
+      <tr><td>경쟁강도</td><td><strong>2점</strong></td><td><span class="badge badge-green">좋음 (B)</span></td><td>경쟁강도 3.02</td></tr>
+      <tr><td>트렌드</td><td><strong>0점</strong></td><td><span class="badge badge-red">하락</span></td><td>전년비 -59.9%</td></tr>
+      <tr><td>수익성</td><td><strong>1점</strong></td><td><span class="badge badge-yellow">보통</span></td><td>Top10 6개월 3.5억원</td></tr>
+    </tbody>
+  </table>
+  <div style="text-align:center;padding:20px;background:#f8fafc;border-radius:12px;">
+    <div style="font-size:2rem;font-weight:800;color:#0284c7;">5점</div>
+    <div style="margin:8px 0;"><span class="badge badge-blue" style="font-size:1rem;padding:6px 20px;">★★☆ 추천</span></div>
+    <p style="color:#64748b;font-size:.9rem;margin-top:8px;">월 검색수 17,040회 대형 시장, 경쟁강도 좋음(B등급). 트렌드 하락(전년비 -59.9%), Top10 6개월 매출 3.5억원으로 수익성 보통. 총점 5점 → <strong>★★☆ 추천</strong>.</p>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- 7. 상품 목록 -->
+<div style="padding:0 16px 32px;">
+<div class="card section-full" style="max-width:none;">
+  <h2>상품 목록 (Top 40)</h2>
+  <div style="overflow-x:auto;width:100%;">
+  <table id="productTable">
+    <thead><tr>
+      <th class="sortable" data-col="0" data-type="num">순위</th>
+      <th>이미지</th><th>상품명</th><th>카테고리</th><th>판매처</th><th>셀러등급</th>
+      <th class="sortable" data-col="6" data-type="price">판매가</th>
+      <th>배송비</th>
+      <th class="sortable" data-col="8" data-type="num">찜</th>
+      <th class="sortable" data-col="9" data-type="review">리뷰</th>
+      <th class="sortable" data-col="10" data-type="score">평점</th>
+      <th class="sortable" data-col="11" data-type="date">등록일</th>
+      <th>판매처 수</th>
+    </tr></thead>
+    <tbody>
+<tr><td style="color:#0284c7;font-weight:700;">1</td><td><img src="https://shopping-phinf.pstatic.net/main_8242056/82420561377.5.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/4876037917" target="_blank" class="product-link">홈투더짐 ab슬라이드 롤아웃 휠 롤러 복근 뱃살 코어 운동기구 4륜 기본형</a></td><td>AB슬라이드</td><td>홈투더짐</td><td><span class="badge badge-yellow">파워</span></td><td>12,900원</td><td>3,000원</td><td>376</td><td>7689건</td><td>4.68점</td><td>2020.04</td><td>1</td></tr>
+<tr><td style="color:#0284c7;font-weight:700;">2</td><td><img src="https://shopping-phinf.pstatic.net/main_8890209/88902097770.1.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/11357587419" target="_blank" class="product-link">ab슬라이드 복근 뱃살 운동 기구 슬라이더 롤아웃 휠 4륜 롤러</a></td><td>AB슬라이드</td><td>바로핏공식몰</td><td><span class="badge badge-green">빅파워</span></td><td>29,800원</td><td>3,000원</td><td>565</td><td>370건</td><td>4.79점</td><td>2025.01</td><td>1</td></tr>
+<tr><td style="color:#0284c7;font-weight:700;">3</td><td><img src="https://shopping-phinf.pstatic.net/main_5930700/59307002755.20260318162649.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">홈투더짐 4륜 기본형 AB슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>12,900원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>2</td></tr>
+<tr><td>4</td><td><img src="https://shopping-phinf.pstatic.net/main_9008368/90083683827.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/12539172974" target="_blank" class="product-link">이고웰 파워코어 프로 AB슬라이드</a></td><td>AB슬라이드</td><td>EGOWELL</td><td><span class="badge badge-yellow">파워</span></td><td>29,000원</td><td>0원</td><td>138</td><td>46건</td><td>4.87점</td><td>2025.10</td><td>1</td></tr>
+<tr><td>5</td><td><img src="https://shopping-phinf.pstatic.net/main_8244535/82445355679.2.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/4900832104" target="_blank" class="product-link">이노이 AB슬라이드 하드롤 휠 롤아웃 복근 코어운동 슬라이더 전신 뱃살운동기구 IA-01</a></td><td>AB슬라이드</td><td>INNOI</td><td><span class="badge badge-green">프리미엄</span></td><td>8,900원</td><td>3,000원</td><td>41</td><td>325건</td><td>4.69점</td><td>2023.08</td><td>1</td></tr>
+<tr><td>6</td><td><img src="https://shopping-phinf.pstatic.net/main_5213497/52134970198.20250728130214.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">스포틀러 숀리 AB 슬라이드 플랭크 맥스</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>29,900원</td><td>묶음</td><td>34</td><td>4343건</td><td>4.68점</td><td>2024.12</td><td>33</td></tr>
+<tr><td>7</td><td><img src="https://shopping-phinf.pstatic.net/main_8406561/84065613705.8.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/6521113372" target="_blank" class="product-link">근성장월드 AB슬라이드 3휠 복근운동 플랭크 다이어트 홈트 코어 뱃살빼는 운동기구 롤아웃</a></td><td>AB슬라이드</td><td>근성장월드</td><td><span class="badge badge-gray">새싹</span></td><td>14,800원</td><td>3,000원</td><td>201</td><td>8968건</td><td>4.88점</td><td>2022.08</td><td>1</td></tr>
+<tr><td>8</td><td><img src="https://shopping-phinf.pstatic.net/main_8814588/88145881379.5.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/10601375789" target="_blank" class="product-link">퍼펙트 ab 슬라이드 복근 롤러 뱃살 빼는 코어 운동기구 에이비 롤아웃 플랭크 슬라이더 기본형 화이트</a></td><td>AB슬라이드</td><td>파티마스토어</td><td><span class="badge badge-green">빅파워</span></td><td>29,800원</td><td>3,500원</td><td>12547</td><td>23414건</td><td>4.66점</td><td>2024.07</td><td>1</td></tr>
+<tr><td>9</td><td><img src="https://shopping-phinf.pstatic.net/main_8992131/89921317577.1.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/12376806860" target="_blank" class="product-link">AB슬라이드 롤아웃 복근롤러 플랭크</a></td><td>AB슬라이드</td><td>레그연구소</td><td><span class="badge badge-yellow">파워</span></td><td>24,900원</td><td>0원</td><td>139</td><td>128건</td><td>4.63점</td><td>2025.09</td><td>1</td></tr>
+<tr><td>10</td><td><img src="https://shopping-phinf.pstatic.net/main_5930677/59306778465.20260318160101.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">이고웰 파워코어 프로 AB슬라이드 ABE-001</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>29,000원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>2</td></tr>
+<tr><td>11</td><td><img src="https://shopping-phinf.pstatic.net/main_3456609/34566099238.20251006090505.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">핏에이블 AB슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>24,900원</td><td>묶음</td><td>11</td><td>7733건</td><td>4.8점</td><td>2022.09</td><td>4</td></tr>
+<tr><td>12</td><td><img src="https://shopping-phinf.pstatic.net/main_8543504/85435041572.3.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/7890541249" target="_blank" class="product-link">아이언빅 복근 ab슬라이드 롤아웃 휠 롤러 뱃살 홈트 코어 운동기구</a></td><td>AB슬라이드</td><td>아이언빅</td><td><span class="badge badge-green">프리미엄</span></td><td>26,700원</td><td>0원</td><td>784</td><td>9268건</td><td>4.81점</td><td>2023.01</td><td>1</td></tr>
+<tr><td>13</td><td><img src="https://shopping-phinf.pstatic.net/main_8977401/89774014918.4.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/12229504202" target="_blank" class="product-link">프로핏 핏라이더 AB슬라이드 듀얼 복근 운동 기구 코어 뱃살 AB슬라이더</a></td><td>AB슬라이드</td><td>PROFIT Store</td><td><span class="badge badge-green">빅파워</span></td><td>22,900원</td><td>3,000원</td><td>448</td><td>50건</td><td>5점</td><td>2025.08</td><td>1</td></tr>
+<tr><td>14</td><td><img src="https://shopping-phinf.pstatic.net/main_5861690/58616903619.20260123213211.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">4륜 ab슬라이드 복근운동기구 홈트 플랭크 코어 여성</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>19,900원</td><td>묶음</td><td>2</td><td>308건</td><td>4.49점</td><td>2026.01</td><td>22</td></tr>
+<tr><td>15</td><td><img src="https://shopping-phinf.pstatic.net/main_5548471/55484711011.20250730171817.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">우성레포츠 아리프 플랭크 4륜 AB 슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>26,800원</td><td>묶음</td><td>9</td><td>162건</td><td>4.64점</td><td>2025.06</td><td>21</td></tr>
+<tr><td>16</td><td><img src="https://shopping-phinf.pstatic.net/main_5930796/59307962297.20260318180552.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">근성장월드 프리미엄 무소음 3휠 AB슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>14,800원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>4</td></tr>
+<tr><td>17</td><td><img src="https://shopping-phinf.pstatic.net/main_3570285/35702854729.20260113135032.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">반석스포츠 AB카버프로 바퀴 복부 전신 복근운동기구 허벅지 코어 AB슬라이더 슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>14,900원</td><td>묶음</td><td>7</td><td>3797건</td><td>4.78점</td><td>2022.11</td><td>21</td></tr>
+<tr><td>18</td><td><img src="https://shopping-phinf.pstatic.net/main_5930706/59307063336.20260318165816.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">프로핏 핏라이더 AB슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>22,900원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>2</td></tr>
+<tr><td>19</td><td><img src="https://shopping-phinf.pstatic.net/main_8893071/88930718107.1.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/11386207742" target="_blank" class="product-link">아이언빅 플랭크 ab 슬라이드 휠 롤아웃 코어 허리 뱃살 복근 운동기구 더블</a></td><td>AB슬라이드</td><td>아이언빅</td><td><span class="badge badge-green">프리미엄</span></td><td>27,800원</td><td>3,000원</td><td>982</td><td>2350건</td><td>4.75점</td><td>2025.02</td><td>1</td></tr>
+<tr><td>20</td><td><img src="https://shopping-phinf.pstatic.net/main_5930751/59307510989.20260318173401.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">심플형 AB 슬라이드 LUAZ-AB1</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>4,500원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>14</td></tr>
+<tr><td>21</td><td><img src="https://shopping-phinf.pstatic.net/main_4720595/47205952260.20260113161514.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">AB슬라이드 매트 홈트 복근 코어 무릎 패드 필라테스</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>12,900원</td><td>묶음</td><td>8</td><td>52건</td><td>3.92점</td><td>2024.04</td><td>11</td></tr>
+<tr><td>22</td><td><img src="https://shopping-phinf.pstatic.net/main_8632365/86323655184.7.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/8779154861" target="_blank" class="product-link">멜킨 AB 슬라이드 롤아웃 복근 뱃살 운동 기구 코어 휠 롤러 프로형 슬라이더 중상급자</a></td><td>AB슬라이드</td><td>멜킨스포츠</td><td><span class="badge badge-green">프리미엄</span></td><td>14,900원</td><td>3,000원</td><td>334</td><td>5477건</td><td>4.84점</td><td>2023.06</td><td>1</td></tr>
+<tr><td>23</td><td><img src="https://shopping-phinf.pstatic.net/main_5852791/58527919461.20260116010749.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">숀리 AB슬라이드 플랭크 LED 와이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>37,900원</td><td>묶음</td><td>0</td><td>116건</td><td>4.81점</td><td>2026.01</td><td>2</td></tr>
+<tr><td>24</td><td><img src="https://shopping-phinf.pstatic.net/main_5902949/59029494397.20260224154647.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">스포틀러 숀리 LED AB슬라이드 플랭크 하이라이트</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>38,790원</td><td>묶음</td><td>1</td><td>177건</td><td>4.67점</td><td>2026.02</td><td>24</td></tr>
+<tr><td>25</td><td><img src="https://shopping-phinf.pstatic.net/main_8880531/88805315527.5.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/11260805196" target="_blank" class="product-link">오마이가 베스트 셀링 AB슬라이드 복근운동기구 뱃살 코어 홈트</a></td><td>AB슬라이드</td><td>오마이가 프리미엄</td><td><span class="badge badge-gray">씨앗</span></td><td>28,900원</td><td>0원</td><td>69</td><td>357건</td><td>4.69점</td><td>2024.12</td><td>1</td></tr>
+<tr><td>26</td><td><img src="https://shopping-phinf.pstatic.net/main_8578130/85781307138.5.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/8236806815" target="_blank" class="product-link">AB슬라이드 뱃살운동기구 코어운동 허리 롤아웃 AB슬라이더</a></td><td>AB슬라이드</td><td>지피스포츠</td><td><span class="badge badge-yellow">파워</span></td><td>29,900원</td><td>0원</td><td>217</td><td>116건</td><td>4.84점</td><td>2023.03</td><td>1</td></tr>
+<tr><td>27</td><td><img src="https://shopping-phinf.pstatic.net/main_5930750/59307508245.20260318173022.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">LUAZ 일반형 AB슬라이드 LUAZ-AB2</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>6,000원</td><td>묶음</td><td>0</td><td>-</td><td>-</td><td>2026.03</td><td>10</td></tr>
+<tr><td>28</td><td><img src="https://shopping-phinf.pstatic.net/main_5121028/51210284725.20250316035612.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">복근운동기구 대칠 AB슬라이드 휠 롤러 코어 복근 기구</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>58,900원</td><td>묶음</td><td>2</td><td>372건</td><td>4.9점</td><td>2024.11</td><td>2</td></tr>
+<tr><td>29</td><td><img src="https://shopping-phinf.pstatic.net/main_8639214/86392148739.2.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/8847648416" target="_blank" class="product-link">아디다스 퍼포먼스 AB슬라이드 복근운동기구 무소음 휠 코어 롤아웃 슬라이더 퍼펙트</a></td><td>AB슬라이드</td><td>아디다스피트니스</td><td><span class="badge badge-green">프리미엄</span></td><td>26,800원</td><td>3,000원</td><td>1677</td><td>7644건</td><td>4.86점</td><td>2023.07</td><td>1</td></tr>
+<tr><td>30</td><td><img src="https://shopping-phinf.pstatic.net/main_5903147/59031479051.20260306154542.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">이고진 AB 슬라이드 렉스 코어</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>27,390원</td><td>묶음</td><td>87</td><td>46건</td><td>4.96점</td><td>2026.02</td><td>15</td></tr>
+<tr><td>31</td><td><img src="https://shopping-phinf.pstatic.net/main_5074637/50746371680.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1048181&infl_path=naver_ep" target="_blank" class="product-link">다이소 AB슬라이드 대형 1048181</a></td><td>AB슬라이드</td><td>다이소몰</td><td><span class="badge badge-gray">씨앗</span></td><td>5,000원</td><td>3,000원</td><td>1</td><td>외부</td><td>외부</td><td>2024.10</td><td>1</td></tr>
+<tr><td>32</td><td><img src="https://shopping-phinf.pstatic.net/main_9017684/90176846285.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/12632335410" target="_blank" class="product-link">AB 슬라이드 롤아웃 복근 뱃살 코어 운동 기구 LUAZ-AB1</a></td><td>AB슬라이드</td><td>해소몰</td><td><span class="badge badge-gray">씨앗</span></td><td>8,000원</td><td>3,000원</td><td>14</td><td>-</td><td>-</td><td>2025.11</td><td>1</td></tr>
+<tr><td>33</td><td><img src="https://shopping-phinf.pstatic.net/main_3756985/37569850011.20240603173341.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">우성레포츠 아리프 광폭 AB 슬라이드 휠 롤아웃 복근운동 기구 롤러</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>8,400원</td><td>묶음</td><td>5</td><td>606건</td><td>4.76점</td><td>2023.02</td><td>11</td></tr>
+<tr><td>34</td><td><img src="https://shopping-phinf.pstatic.net/main_9016165/90161650511.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/12617139655" target="_blank" class="product-link">AB 슬라이드 롤아웃 복근 뱃살 코어 운동 기구 LUAZ-AB1</a></td><td>AB슬라이드</td><td>루아즈 LUAZ</td><td><span class="badge badge-green">빅파워</span></td><td>4,500원</td><td>2,500원</td><td>5</td><td>13건</td><td>4.92점</td><td>2025.10</td><td>1</td></tr>
+<tr><td>35</td><td><img src="https://shopping-phinf.pstatic.net/main_9074349/90743495357.2.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/13198984260" target="_blank" class="product-link">이고진 AB 슬라이드 인딕스 코어 휠 롤러 아웃 복근 뱃살 운동기구 플랭크</a></td><td>AB슬라이드</td><td>이고진헬스</td><td><span class="badge badge-green">프리미엄</span></td><td>28,500원</td><td>3,000원</td><td>67</td><td>9건</td><td>5점</td><td>2026.03</td><td>1</td></tr>
+<tr><td>36</td><td><img src="https://shopping-phinf.pstatic.net/main_8882643/88826438801.5.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/11281928470" target="_blank" class="product-link">숀리 플랭크 맥스 AB 슬라이드 퍼펙트 복근 운동 기구 뱃살 롤아웃 슬라이더 홈트 롤러</a></td><td>AB슬라이드</td><td>스포틀러</td><td><span class="badge badge-green">프리미엄</span></td><td>31,700원</td><td>3,000원</td><td>1902</td><td>4525건</td><td>4.69점</td><td>2024.12</td><td>1</td></tr>
+<tr><td>37</td><td><img src="https://shopping-phinf.pstatic.net/main_5674325/56743258601.20250915173446.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">스포틀러 숀리 AB 슬라이드 플랭크</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>26,700원</td><td>묶음</td><td>19</td><td>2997건</td><td>4.59점</td><td>2025.09</td><td>31</td></tr>
+<tr><td>38</td><td><img src="https://shopping-phinf.pstatic.net/main_5307759/53077597245.20250222071617.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">AB 스트랩 행잉레그레이즈 복근 코어 운동 기구</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>13,900원</td><td>묶음</td><td>2</td><td>704건</td><td>4.94점</td><td>2025.02</td><td>7</td></tr>
+<tr><td>39</td><td><img src="https://shopping-phinf.pstatic.net/main_5844093/58440939602.20260109140840.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title">하디로어 리바운드 플랭크 ab 슬라이드</td><td>AB슬라이드</td><td>묶음</td><td><span class="badge badge-gray">묶음</span></td><td>36,900원</td><td>묶음</td><td>0</td><td>300건</td><td>4.82점</td><td>2026.01</td><td>4</td></tr>
+<tr><td>40</td><td><img src="https://shopping-phinf.pstatic.net/main_8795981/87959818947.1.jpg" width="72" style="object-fit:contain;height:72px;"></td><td class="td-title"><a href="https://smartstore.naver.com/main/products/10415313971" target="_blank" class="product-link">[와이온] 스윙 코어슬라이드 복근운동기구 코어 뱃살 운동기</a></td><td>AB슬라이드</td><td>와이온 WI-ON</td><td><span class="badge badge-yellow">파워</span></td><td>63,900원</td><td>5,000원</td><td>225</td><td>1511건</td><td>4.79점</td><td>2024.06</td><td>1</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</div>
+
+<script>
+const vertLine={id:'vertLine',beforeDraw(chart){const{ctx,chartArea,tooltip}=chart;if(!tooltip._active||!tooltip._active.length)return;const x=tooltip._active[0].element.x;ctx.save();ctx.beginPath();ctx.moveTo(x,chartArea.top);ctx.lineTo(x,chartArea.bottom);ctx.lineWidth=1;ctx.strokeStyle='rgba(2,132,199,0.3)';ctx.stroke();ctx.restore();}};
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:["23.03", "23.04", "23.05", "23.06", "23.07", "23.08", "23.09", "23.10", "23.11", "23.12", "24.01", "24.02", "24.03", "24.04", "24.05", "24.06", "24.07", "24.08", "24.09", "24.10", "24.11", "24.12", "25.01", "25.02", "25.03", "25.04", "25.05", "25.06", "25.07", "25.08", "25.09", "25.10", "25.11", "25.12", "26.01", "26.02"],datasets:[{label:'월 검색수',data:[17540, 36720, 44780, 44450, 61660, 44160, 34300, 30160, 22540, 19490, 24960, 26260, 24080, 33940, 52160, 49310, 64450, 46540, 49030, 40100, 29620, 34580, 48740, 48000, 46990, 40350, 41320, 37400, 32680, 31450, 29530, 21640, 18680, 16680, 19340, 16630],borderColor:'#0284c7',backgroundColor:'rgba(2,132,199,0.08)',borderWidth:2,pointRadius:3,pointHoverRadius:5,fill:true,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',titleColor:'#0f172a',bodyColor:'#64748b',borderColor:'#e2e8f0',borderWidth:1},datalabels:{display:false}},scales:{x:{grid:{color:'#f1f5f9'},ticks:{maxTicksLimit:12,font:{size:11}}},y:{grid:{color:'#f1f5f9'},ticks:{font:{size:11}}}}},plugins:[vertLine]});
+
+const sVals=[87, 85, 83, 104, 130, 123, 149, 114, 106, 86, 66, 66];
+new Chart(document.getElementById('seasonChart'),{type:'bar',plugins:[ChartDataLabels],data:{labels:['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],datasets:[{data:sVals,backgroundColor:["#94a3b8", "#94a3b8", "#94a3b8", "#0284c7", "#059669", "#059669", "#059669", "#0284c7", "#0284c7", "#94a3b8", "#94a3b8", "#94a3b8"],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',font:{size:11,weight:'bold'},formatter:v=>v,color:'#0f172a'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},min:0,max:160}}}});
+
+new Chart(document.getElementById('deviceChart'),{type:'bar',plugins:[ChartDataLabels],data:{labels:['모바일','PC'],datasets:[{data:[82,17],backgroundColor:['#0284c7','#94a3b8'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',font:{size:13,weight:'bold'},formatter:v=>v+'%',color:'#0f172a'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},min:0,max:100}}}});
+
+new Chart(document.getElementById('genderChart'),{type:'bar',plugins:[ChartDataLabels],data:{labels:['여성','남성'],datasets:[{data:[31,68],backgroundColor:['#ec4899','#0284c7'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',font:{size:13,weight:'bold'},formatter:v=>v+'%',color:'#0f172a'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},min:0,max:100}}}});
+
+new Chart(document.getElementById('ageChart'),{type:'bar',plugins:[ChartDataLabels],data:{labels:["10\ub300", "20\ub300", "30\ub300", "40\ub300", "50\ub300", "60\ub300"],datasets:[{data:[1.36, 8.44, 26.44, 34.5, 21.49, 7.78],backgroundColor:'#0284c7',borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'right',font:{size:11,weight:'bold'},formatter:v=>v+'%',color:'#0f172a'}},scales:{x:{grid:{color:'#f1f5f9'}},y:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('dayChart'),{type:'bar',plugins:[ChartDataLabels],data:{labels:["\uc6d4", "\ud654", "\uc218", "\ubaa9", "\uae08", "\ud1a0", "\uc77c"],datasets:[{data:[15.48, 15.36, 14.78, 14.42, 13.24, 12.49, 14.24],backgroundColor:'#0284c7',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',font:{size:11,weight:'bold'},formatter:v=>v+'%',color:'#0f172a'}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'}}}}});
+
+(function(){const parseVal=(text,type)=>{const t=text.trim();if(t==='-'||t==='외부'||t==='묶음')return -Infinity;if(type==='num')return parseFloat(t.replace(/,/g,''))||0;if(type==='price')return parseFloat(t.replace(/[,원]/g,''))||0;if(type==='review')return parseFloat(t.replace(/[,건]/g,''))||0;if(type==='score')return parseFloat(t.replace('점',''))||0;if(type==='date')return t;return t;};let sortCol=null,sortDir=1;document.querySelectorAll('th.sortable').forEach(th=>{th.addEventListener('click',()=>{const col=parseInt(th.dataset.col),type=th.dataset.type;if(sortCol===col){sortDir*=-1;}else{sortCol=col;sortDir=1;}document.querySelectorAll('th.sortable').forEach(h=>h.classList.remove('asc','desc'));th.classList.add(sortDir===1?'asc':'desc');const tbody=th.closest('table').querySelector('tbody');const rows=Array.from(tbody.querySelectorAll('tr'));rows.sort((a,b)=>{const av=parseVal(a.querySelectorAll('td')[col]?.innerText||'',type);const bv=parseVal(b.querySelectorAll('td')[col]?.innerText||'',type);if(av===-Infinity&&bv===-Infinity)return 0;if(av===-Infinity)return 1;if(bv===-Infinity)return -1;return typeof av==='string'?av.localeCompare(bv)*sortDir:(av-bv)*sortDir;});rows.forEach(r=>tbody.appendChild(r));});})})();
+</script>
+</body>
+</html>
